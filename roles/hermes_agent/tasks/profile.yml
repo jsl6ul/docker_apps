@@ -13,7 +13,7 @@
     label: "{{ item.key }}"
   when: profile.environment is defined
 
-- name: Copy default config.yaml
+- name: "Copy default config.yaml (copy_default_config_yaml=yes)"
   when:
     - copy_default_config_yaml is defined
     - copy_default_config_yaml | bool
@@ -25,7 +25,7 @@
       become: true
       register: __config_yaml_stat
 
-    - name: "Copy default config.yaml to profile: {{ profile.path }}  (copy_default_config_yaml=yes)"
+    - name: "Copy default config.yaml to profile: {{ profile.path }}"
       when:
         - copy_default_config_yaml is defined
         - copy_default_config_yaml | bool
