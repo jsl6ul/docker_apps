@@ -1,0 +1,41 @@
+---
+- name: Stop container
+  ansible.builtin.shell: |
+    docker compose --project-directory "{{ _docker_project_dir }}" stop
+  changed_when: false
+
+- name: Block for default config.yaml
+  when: dapp_hermes_agent_config_yaml is defined
+  block:
+    - name: Read current config.yaml
+      become: true
+      ansible.builtin.slurp:
+        path: "{{ _docker_project_dir }}/data/config.yaml"
+      register: config_slurp
+
+    - name: Parse config.yaml into a variable
+      ansible.builtin.set_fact:
+        config_data: "{{ config_slurp.content | b64decode | from_yaml }}"
+
+    - name: Merge ALL dapp_config_yaml entries into config_data
+      ansible.builtin.set_fact:
+        config_data: >-
+          {{
+            config_data | combine(item, recursive=True)
+          }}
+      loop: "{{ dapp_hermes_agent_config_yaml }}"
+      no_log: true
+
+    - name: "Write updated config.yaml"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/data/config.yaml"
+        content: "{{ config_data | to_nice_yaml }}"
+
+- name: Process profiles
+  when: dapp_hermes_agent_profile is defined
+  ansible.builtin.include_tasks: profile.yml
+  loop: "{{ dapp_hermes_agent_profile }}"
+  loop_control:
+    label: "{{ profile.path }}"
+    loop_var: profile
