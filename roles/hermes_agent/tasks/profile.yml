@@ -1,0 +1,40 @@
+---
+- name: "Update .env file for profile: {{ profile.path }}"
+  become: true
+  ansible.builtin.lineinfile:
+    path: "{{ _docker_project_dir }}/{{ profile.path }}/.env"
+    regexp: '^{{ item.key }}=.*'
+    line: '{{ item.key }}="{{ item.value }}"'
+    create: yes
+    mode: '0600'
+    state: "{{ (item.value == '') | ansible.builtin.ternary('absent','present') }}"
+  loop: "{{ profile.environment | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: profile.environment is defined
+
+- name: Copy default config.yaml
+  when:
+    - copy_default_config_yaml is defined
+    - copy_default_config_yaml | bool
+    - profile.path != "data"  # Always ignore default profile
+  block:
+    - name: Get source file ownership
+      ansible.builtin.stat:
+        path: "{{ _docker_project_dir }}/data/config.yaml"
+      become: true
+      register: __config_yaml_stat
+
+    - name: "Copy default config.yaml to profile: {{ profile.path }}  (copy_default_config_yaml=yes)"
+      when:
+        - copy_default_config_yaml is defined
+        - copy_default_config_yaml | bool
+        - profile.path != "data"  # Always ignore default profile
+      become: true
+      ansible.builtin.copy:
+        src: "{{ _docker_project_dir }}/data/config.yaml"
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/config.yaml"
+        remote_src: yes
+        mode: '0600'
+        owner: "{{ __config_yaml_stat.stat.uid }}"
+        group: "{{ __config_yaml_stat.stat.gid }}"
