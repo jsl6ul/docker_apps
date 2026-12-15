@@ -13,18 +13,54 @@
     label: "{{ item.key }}"
   when: profile.environment is defined
 
+- name: Get file ownership
+  ansible.builtin.stat:
+    path: "{{ _docker_project_dir }}/data/config.yaml"
+  become: true
+  register: __config_yaml_stat
+
+- name: "Copy SOUL.md"
+  when: profile.soul is defined
+  block:
+    - name: "Copy SOUL.md to profile: {{ profile.path }}"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/SOUL.md"
+        content: "{{ profile.soul }}"
+        mode: '0600'
+        owner: "{{ __config_yaml_stat.stat.uid }}"
+        group: "{{ __config_yaml_stat.stat.gid }}"
+
+- name: "Copy MEMORY.md"
+  when: profile.memory is defined
+  block:
+    - name: "Copy MEMORY.md to profile: {{ profile.path }}"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/memories/MEMORY.md"
+        content: "{{ profile.memory }}"
+        mode: '0600'
+        owner: "{{ __config_yaml_stat.stat.uid }}"
+        group: "{{ __config_yaml_stat.stat.gid }}"
+
+- name: "Copy USER.md"
+  when: profile.user is defined
+  block:
+    - name: "Copy USER.md to profile: {{ profile.path }}"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/memories/USER.md"
+        content: "{{ profile.user }}"
+        mode: '0600'
+        owner: "{{ __config_yaml_stat.stat.uid }}"
+        group: "{{ __config_yaml_stat.stat.gid }}"
+
 - name: "Copy default config.yaml (copy_default_config_yaml=yes)"
   when:
     - copy_default_config_yaml is defined
     - copy_default_config_yaml | bool
     - profile.path != "data"  # Always ignore default profile
   block:
-    - name: Get source file ownership
-      ansible.builtin.stat:
-        path: "{{ _docker_project_dir }}/data/config.yaml"
-      become: true
-      register: __config_yaml_stat
-
     - name: "Copy default config.yaml to profile: {{ profile.path }}"
       when:
         - copy_default_config_yaml is defined
