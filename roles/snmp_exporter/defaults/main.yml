@@ -1,0 +1,16 @@
+---
+dapp_snmpexp_docker_image: "prom/snmp-exporter:latest"
+
+dapp_snmpexp_docker_environment: |
+  {{ dapp_common_docker_environment }}
+
+dapp_snmpexp_docker_healthcheck: |
+  {{ dapp_common_docker_healthcheck }}
+
+# dapp_snmpexp_docker_mem_limit: 512M
+
+# service address
+dapp_snmpexp_traefik_address: "snmpexp.{{ dapp_common_domain }}"
+
+# Optional snmp.yml configuration file
+# dapp_snmpexp_snmp_yml: /path/to/snmp.yml
