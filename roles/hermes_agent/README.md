@@ -63,7 +63,7 @@ To enable SSH Terminal backend:
    # Define terminal settings:
    dapp_hermes_agent_environment: |
      TERMINAL_SSH_HOST: "192.168.0.23"
-     TERMINAL_SSH_USER: "hermes-worker"
+     TERMINAL_SSH_USER: "hermes"
 
    # Set terminal backend as ssh
    dapp_hermes_agent_config_yaml:
@@ -85,9 +85,9 @@ To enable SSH Terminal backend:
    ansible-playbook <playbook> -e hermes_config_update=true
    ```
 
-3. Create the `hermes-worker` account on the remote target host.
+3. Create the `hermes` account on the remote target host.
 
-4. Copy Hermes public key to the worker's `authorized_keys` file.
+4. Copy Hermes public key to the terminal's `authorized_keys` file.
 
 
 ## Matrix Channel
