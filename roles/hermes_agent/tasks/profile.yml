@@ -1,4 +1,9 @@
 ---
+- name: Stop container
+  ansible.builtin.shell: |
+    docker compose --project-directory "{{ _docker_project_dir }}" stop
+  changed_when: false
+
 - name: "Update .env file for profile: {{ profile.path }}"
   become: true
   ansible.builtin.lineinfile:
