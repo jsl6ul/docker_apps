@@ -31,11 +31,3 @@
       ansible.builtin.copy:
         dest: "{{ _docker_project_dir }}/data/config.yaml"
         content: "{{ config_data | to_nice_yaml }}"
-
-- name: Process profiles
-  when: dapp_hermes_agent_profiles is defined
-  ansible.builtin.include_tasks: profile.yml
-  loop: "{{ dapp_hermes_agent_profiles }}"
-  loop_control:
-    label: "{{ profile.path }}"
-    loop_var: profile
