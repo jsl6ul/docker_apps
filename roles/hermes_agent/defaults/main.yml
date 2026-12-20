@@ -29,7 +29,7 @@ dapp_hermes_agent_docker_environment:
 dapp_hermes_agent_docker_volumes:
   - "./data:/opt/data"
 
-# # Hermes per profile environment variables (.env file)
+# # Hermes profile parameters
 # # Apply using: -e update_profiles=yes
 # dapp_hermes_agent_profiles:
 #   # Hermes main profile
