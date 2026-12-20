@@ -57,15 +57,11 @@
 
 - name: "Copy default config.yaml (copy_default_config_yaml=yes)"
   when:
-    - copy_default_config_yaml is defined
-    - copy_default_config_yaml | bool
+    - profile.copy_default_config_yaml is defined
+    - profile.copy_default_config_yaml | bool
     - profile.path != "data"  # Always ignore default profile
   block:
     - name: "Copy default config.yaml to profile: {{ profile.path }}"
-      when:
-        - copy_default_config_yaml is defined
-        - copy_default_config_yaml | bool
-        - profile.path != "data"  # Always ignore default profile
       become: true
       ansible.builtin.copy:
         src: "{{ _docker_project_dir }}/data/config.yaml"
