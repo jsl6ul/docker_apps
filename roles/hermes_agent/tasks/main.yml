@@ -17,7 +17,7 @@
 - name: "Include configuration tasks (hermes_config_update=yes)"
   ansible.builtin.include_tasks: configuration.yml
   when:
-    - dapp_hermes_agent_profile is defined or dapp_hermes_agent_config_yaml is defined
+    - dapp_hermes_agent_profiles is defined or dapp_hermes_agent_config_yaml is defined
     - hermes_config_update is defined
     - hermes_config_update | bool
 
