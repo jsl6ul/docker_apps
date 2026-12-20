@@ -86,7 +86,7 @@ dapp_hermes_agent_docker_volumes:
 #   # Another hermes profile
 #   # This role doesn't create profile, you have to create it first
 #   - path: data/profiles/agent1
-#     copy_default_config_yaml: true
+#     copy_default_config_yaml: true  # copy data/config.yaml to profile
 #     soul: ...
 #     environment:
 #       ANTHROPIC_API_KEY: "ANTHROPIC_API_KEY"
@@ -96,7 +96,6 @@ dapp_hermes_agent_docker_volumes:
 
 # # Elements to add/overwrite in config.yaml.
 # # Apply to default profile using: -e hermes_config_update=true
-# # Apply to secondary profiles using: -e copy_default_config_yaml=true
 # dapp_hermes_agent_config_yaml:
 #   - custom_providers:
 #       - name: local
