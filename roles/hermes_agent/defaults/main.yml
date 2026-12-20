@@ -30,7 +30,7 @@ dapp_hermes_agent_docker_volumes:
   - "./data:/opt/data"
 
 # # Hermes per profile environment variables (.env file)
-# # Apply using: -e hermes_config_update=true
+# # Apply using: -e update_profiles=yes
 # dapp_hermes_agent_profiles:
 #   # Hermes main profile
 #   - path: data
@@ -95,7 +95,7 @@ dapp_hermes_agent_docker_volumes:
 #       ...
 
 # # Elements to add/overwrite in config.yaml.
-# # Apply to default profile using: -e hermes_config_update=true
+# # Apply to default profile using: -e update_config=yes
 # dapp_hermes_agent_config_yaml:
 #   - custom_providers:
 #       - name: local
