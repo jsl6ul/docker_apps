@@ -29,9 +29,9 @@ dapp_hermes_agent_docker_environment:
 dapp_hermes_agent_docker_volumes:
   - "./data:/opt/data"
 
-# # Hermes Environment variables (.env file) per profile
+# # Hermes per profile environment variables (.env file)
 # # Apply using: -e hermes_config_update=true
-# dapp_hermes_agent_profile:
+# dapp_hermes_agent_profiles:
 #   # Hermes main profile
 #   - path: data
 #     memory: |
@@ -84,8 +84,9 @@ dapp_hermes_agent_docker_volumes:
 #       HERMES_WRITE_SAFE_ROOT: "/opt/data:/home/hermes:/tmp"
 #
 #   # Another hermes profile
-#   # this role doesn't create profile, you have to create it first
+#   # This role doesn't create profile, you have to create it first
 #   - path: data/profiles/agent1
+#     copy_default_config_yaml: true
 #     soul: ...
 #     environment:
 #       ANTHROPIC_API_KEY: "ANTHROPIC_API_KEY"
