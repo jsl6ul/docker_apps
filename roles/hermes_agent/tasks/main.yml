@@ -14,12 +14,23 @@
     dest: "{{ _docker_project_dir }}/docker-compose.yml"
     mode: 0640
 
-- name: "Include configuration tasks (hermes_config_update=yes)"
+- name: "Include configuration tasks (update_config=yes)"
   ansible.builtin.include_tasks: configuration.yml
   when:
-    - dapp_hermes_agent_profiles is defined or dapp_hermes_agent_config_yaml is defined
-    - hermes_config_update is defined
-    - hermes_config_update | bool
+    - dapp_hermes_agent_config_yaml is defined
+    - update_config is defined
+    - update_config | bool
+
+- name: "Include profile tasks (update_profiles=yes)"
+  when:
+    - dapp_hermes_agent_profiles is defined
+    - update_profiles is defined
+    - update_profiles | bool
+  ansible.builtin.include_tasks: profile.yml
+  loop: "{{ dapp_hermes_agent_profiles }}"
+  loop_control:
+    label: "{{ profile.path }}"
+    loop_var: profile
 
 - name: Start container
   ansible.builtin.shell: |
