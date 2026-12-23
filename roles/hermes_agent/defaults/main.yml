@@ -1,11 +1,14 @@
 ---
 # latest / stable
-dapp_hermes_agent_docker_image: "nousresearch/hermes-agent:latest"
+dapp_hermes_agent_docker_image: "nousresearch/hermes-agent:stable"
 
 # Hermes Agent API
 dapp_hermes_agent_traefik_address: "hermesagent.{{ dapp_common_domain }}"
 
-# Hermes Dashboard WebUI (optional)
+# Hermes Webapp WebUI (optional)
+# dapp_hermes_webapp_traefik_address: "hermes.{{ dapp_common_domain }}"
+
+# Hermes Dashboard WebUI (optional, deprecated)
 # dapp_hermes_dashboard_traefik_address: "hermes.{{ dapp_common_domain }}"
 
 dapp_hermes_agent_docker_command: gateway run
@@ -19,8 +22,7 @@ dapp_hermes_agent_docker_command: gateway run
 # Environment variables for docker compose file
 dapp_hermes_agent_docker_environment:
   TZ: "UTC"
-  # HERMES_DASHBOARD: "1"
-
+  # HERMES_DASHBOARD: "1"  # deprecated
   # API_SERVER_ENABLED: "true"
   # API_SERVER_HOST: "0.0.0.0"
   # API_SERVER_KEY: "$(openssl rand -hex 32)"
@@ -43,8 +45,15 @@ dapp_hermes_agent_docker_volumes:
 #
 #     # https://hermesagent.com/docs/reference/environment-variables
 #     environment:
-#       ANTHROPIC_API_KEY: "ANTHROPIC_API_KEY"
-#       OPENAI_API_KEY: "OPENAI_API_KEY"
+#       TERMINAL_SSH_HOST: "192.168.10.10"
+#       TERMINAL_SSH_USER: "hermes"
+#       HERMES_WRITE_SAFE_ROOT: "/opt/data:/home/hermes:/tmp"
+#       HERMES_PROVIDER_LOCAL1_API_KEY: "secret"
+#       HERMES_PROVIDER_LOCAL2_API_KEY: "secret"
+#
+#       # https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram
+#       TELEGRAM_BOT_TOKEN: "secret"
+#       TELEGRAM_HOME_CHANNEL: "changeme"
 #
 #       # Matrix Channel
 #       # https://hermes-agent.nousresearch.com/docs/user-guide/messaging/matrix
@@ -75,92 +84,60 @@ dapp_hermes_agent_docker_volumes:
 #       # messages (such as cron job output, reminders, and notifications).
 #       MATRIX_HOME_ROOM: "!changeme:matrix.org"
 #
-#       # https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram
-#       TELEGRAM_BOT_TOKEN: "secret"
-#       TELEGRAM_HOME_CHANNEL: "changeme"
+#     # List of elements to set/overwrite in config.yaml
+#     config_yaml:
+#       - dashboard:
+#           basic_auth:
+#             username: admin
+#             password_hash: secret
+#       - model:
+#           api_mode: chat_completions
+#           default: Qwen3.6-35B-A3B
+#           provider: local2
+#       - providers:
+#           local1:
+#             name: local1
+#             base_url: http://192.168.0.11:8080/v1
+#             discover_models: true
+#             key_env: HERMES_PROVIDER_LOCAL1_API_KEY
+#             model: Ornith-1.5-9B
+#             models:
+#               Ornith-1.5-9B
+#                 context_length: 98304
+#           local2:
+#             name: local2
+#             base_url: http://192.168.0.12:8080/v1
+#             discover_models: true
+#             key_env: HERMES_PROVIDER_LOCAL2_API_KEY
+#             model: Qwen3.6-35B-A3B
+#             models:
+#               Qwen3.6-35B-A3B
+#                 context_length: 98304
+#       - terminal:
+#           backend: ssh
+#           cwd: workspace
+#           home_mode: auto
+#           temp_dir: /tmp
+#       - toolsets:
+#           - hermes-cli  # full toolset : terminal, file, web, browser, memory, skills...
+#           - kanban
+#       - webapp:
+#           enabled: true
+#           host: 0.0.0.0
+#           port: 9120
+#           public_url: "https://hermes.{{ dapp_common_domain }}"  # the address your browser opens
 #
+#   # Additional profile
+#   # This role doesn't create profile, you must create it first in Hermes.
+#   - path: data/profiles/agent1
+#     soul: ...
+#     environment:
 #       TERMINAL_SSH_HOST: "192.168.10.10"
 #       TERMINAL_SSH_USER: "hermes"
 #       HERMES_WRITE_SAFE_ROOT: "/opt/data:/home/hermes:/tmp"
-#
-#   # Another hermes profile
-#   # This role doesn't create profile, you have to create it first
-#   - path: data/profiles/agent1
-#     copy_default_config_yaml: true  # copy data/config.yaml to profile
-#     soul: ...
-#     environment:
-#       ANTHROPIC_API_KEY: "ANTHROPIC_API_KEY"
-#       OPENAI_API_KEY: "OPENAI_API_KEY"
-#       TELEGRAM_BOT_TOKEN: "TELEGRAM_BOT_TOKEN"
 #       ...
-
-# # Elements to add/overwrite in config.yaml.
-# # Apply to default profile using: -e update_config=yes
-# dapp_hermes_agent_config_yaml:
-#   - custom_providers:
-#       - name: local
-#         base_url: http://192.168.1.115:8080/v1
-#         api_key: none
-#         models_discovered: true
-#         models:
-#           Qwen3.6-35B-A3B:
-#             context_length: 65536  # Requires at least 64k tokens of context
-#
-#   - dashboard:
-#       basic_auth:
-#         username: admin
-#         password_hash: secret
-#
-#   - gateway:
-#       bot_loop_guard:
-#         max_hops: 4
-#         bot_replies_expect_reply: false
-#
-#   - moa:
-#       presets:
-#         default:
-#           reference_models:
-#             - provider: "custom:local"
-#               model: "Qwen3.6-35B-A3B"
-#               enabled: true
-#           aggregator:
-#             provider: "custom:local"
-#             model: "Qwen3.6-35B-A3B"
-#           degraded_reference_policy: loud
-#           fanout: user_turn
-#       reference_models:
-#         - provider: "custom:local"
-#           model: "Qwen3.6-35B-A3B"
-#           enabled: true
-#       aggregator:
-#         provider: "custom:local"
-#         model: "Qwen3.6-35B-A3B"
-#       degraded_reference_policy: loud
-#       fanout: user_turn
-#       enabled: true
-#
-#   - model:
-#       provider: "custom:local"
-#       default: "Qwen3.6-35B-A3B"
-#       api_mode: chat_completions
-#
-#   - terminal:
-#       backend: ssh
-#       container_cpu: 1
-#       container_disk: 51200
-#       container_memory: 5120
-#       container_persistent: true
-#       cwd: workspace
-#       docker_mount_cwd_to_workspace: false
-#       home_mode: auto
-#       lifetime_seconds: 300
-#       temp_dir: /tmp
-#       timeout: 180
-#
-#   - toolsets:
-#       - hermes-cli  # full toolset : terminal, file, web, browser, memory, skills...
-#       - kanban      # + opt-in
-#
-#   - ui_meta:
-#       hermes-bots:
-#         enabled: true
+#     config_yaml:
+#       - model:
+#           api_mode: chat_completions
+#           default: Ornith-1.5-9B
+#           provider: local1
