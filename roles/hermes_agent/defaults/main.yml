@@ -1,11 +1,14 @@
 ---
 # latest / stable
-dapp_hermes_agent_docker_image: "nousresearch/hermes-agent:latest"
+dapp_hermes_agent_docker_image: "nousresearch/hermes-agent:stable"
 
 # Hermes Agent API
 dapp_hermes_agent_traefik_address: "hermesagent.{{ dapp_common_domain }}"
 
-# Hermes Dashboard WebUI (optional)
+# Hermes Webapp WebUI (optional)
+# dapp_hermes_webapp_traefik_address: "hermes.{{ dapp_common_domain }}"
+
+# Hermes Dashboard WebUI (optional, deprecated)
 # dapp_hermes_dashboard_traefik_address: "hermes.{{ dapp_common_domain }}"
 
 dapp_hermes_agent_docker_command: gateway run
@@ -19,8 +22,7 @@ dapp_hermes_agent_docker_command: gateway run
 # Environment variables for docker compose file
 dapp_hermes_agent_docker_environment:
   TZ: "UTC"
-  # HERMES_DASHBOARD: "1"
-
+  # HERMES_DASHBOARD: "1"  # deprecated
   # API_SERVER_ENABLED: "true"
   # API_SERVER_HOST: "0.0.0.0"
   # API_SERVER_KEY: "$(openssl rand -hex 32)"
@@ -29,97 +31,113 @@ dapp_hermes_agent_docker_environment:
 dapp_hermes_agent_docker_volumes:
   - "./data:/opt/data"
 
-# Environment variables for hermes/data/.env file
-# Apply using: -e hermes_config_update=true
-# dapp_hermes_agent_environment:
-#   ANTHROPIC_API_KEY: "ANTHROPIC_API_KEY"
-#   OPENAI_API_KEY: "OPENAI_API_KEY"
-#   TELEGRAM_BOT_TOKEN: "TELEGRAM_BOT_TOKEN"
+# # Hermes profile parameters
+# # Apply using: -e update_profiles=yes
+# dapp_hermes_agent_profiles:
+#   # Hermes main profile
+#   - path: data
+#     memory: |
+#       you can set content of memories/MEMORY.md here
+#     user: |
+#       you can set content of memories/USER.md here
+#     soul: |
+#       you can set content of SOUL.md here
 #
-#   BROWSERBASE_ADVANCED_STEALTH: "false"
-#   BROWSERBASE_PROXIES: "true"
-#   BROWSER_INACTIVITY_TIMEOUT: "120"
-#   BROWSER_SESSION_TIMEOUT: "300"
-#   IMAGE_TOOLS_DEBUG: "false"
+#     # https://hermesagent.com/docs/reference/environment-variables
+#     environment:
+#       TERMINAL_SSH_HOST: "192.168.10.10"
+#       TERMINAL_SSH_USER: "hermes"
+#       HERMES_WRITE_SAFE_ROOT: "/opt/data:/home/hermes:/tmp"
+#       HERMES_PROVIDER_LOCAL1_API_KEY: "secret"
+#       HERMES_PROVIDER_LOCAL2_API_KEY: "secret"
 #
-#   # Matrix Channel
-#   # Base auth; the device ID is derived from it automatically
-#   MATRIX_ACCESS_TOKEN: "secret"
-#   # E2EE requires the mautrix library with encryption extras and the libolm C library
-#   MATRIX_E2EE_MODE: "required"
-#   # If your Matrix account has cross-signing enabled (the default in
-#   # Element), set the recovery key (aka "Security Key") so the bot can
-#   # self-sign its device on startup. Without this, other Matrix
-#   # clients may refuse to share encryption sessions with the bot after
-#   # a device key rotation.
-#   MATRIX_RECOVERY_KEY: "secret"
-#   # For private Matrix deployments, set both user and room allowlists.
-#   # Matrix users allowed to trigger agent turns
-#   MATRIX_ALLOWED_USERS: "@changeme:matrix.org"
-#   # Matrix rooms allowed to trigger agent turns
-#   MATRIX_ALLOWED_ROOMS: "!changeme:matrix.org"
-#   # Bridge/appservice ghost users to ignore
-#   MATRIX_IGNORE_USER_PATTERNS: "'^@telegram_,^@whatsapp_'"
-#   # Only enable notices when a trusted human workflow really sends m.notice
-#   MATRIX_PROCESS_NOTICES: "false"
-#   # Rooms exempt from mention requirement
-#   MATRIX_FREE_RESPONSE_ROOMS: "!changeme:matrix.org"
-#   # auto|room|thread; room is recommended for project rooms
-#   MATRIX_SESSION_SCOPE: "room"
-#   # You can designate a "home room" where the bot sends proactive
-#   # messages (such as cron job output, reminders, and notifications).
-#   MATRIX_HOME_ROOM: "!changeme:matrix.org"
+#       # https://hermes-agent.nousresearch.com/docs/user-guide/messaging/telegram
+#       TELEGRAM_BOT_TOKEN: "secret"
+#       TELEGRAM_HOME_CHANNEL: "changeme"
 #
-#   MOA_TOOLS_DEBUG: "false"
+#       # Matrix Channel
+#       # https://hermes-agent.nousresearch.com/docs/user-guide/messaging/matrix
+#       # Base auth; the device ID is derived from it automatically
+#       MATRIX_ACCESS_TOKEN: "secret"
+#       # E2EE requires the mautrix library with encryption extras and the libolm C library
+#       MATRIX_E2EE_MODE: "required"
+#       # If your Matrix account has cross-signing enabled (the default in
+#       # Element), set the recovery key (aka "Security Key") so the bot can
+#       # self-sign its device on startup. Without this, other Matrix
+#       # clients may refuse to share encryption sessions with the bot after
+#       # a device key rotation.
+#       MATRIX_RECOVERY_KEY: "secret"
+#       # For private Matrix deployments, set both user and room allowlists.
+#       # Matrix users allowed to trigger agent turns
+#       MATRIX_ALLOWED_USERS: "@changeme:matrix.org"
+#       # Matrix rooms allowed to trigger agent turns
+#       MATRIX_ALLOWED_ROOMS: "!changeme:matrix.org"
+#       # Bridge/appservice ghost users to ignore
+#       MATRIX_IGNORE_USER_PATTERNS: "'^@telegram_,^@whatsapp_'"
+#       # Only enable notices when a trusted human workflow really sends m.notice
+#       MATRIX_PROCESS_NOTICES: "false"
+#       # Rooms exempt from mention requirement
+#       MATRIX_FREE_RESPONSE_ROOMS: "!changeme:matrix.org"
+#       # auto|room|thread; room is recommended for project rooms
+#       MATRIX_SESSION_SCOPE: "room"
+#       # You can designate a "home room" where the bot sends proactive
+#       # messages (such as cron job output, reminders, and notifications).
+#       MATRIX_HOME_ROOM: "!changeme:matrix.org"
 #
-#   TELEGRAM_BOT_TOKEN: "secret"
-#   TELEGRAM_HOME_CHANNEL: "changeme"
-#
-#   TERMINAL_LIFETIME_SECONDS: "300"
-#   TERMINAL_MODAL_IMAGE: "nikolaik/python-nodejs:python3.11-nodejs20"
-#   TERMINAL_SSH_HOST: "192.168.0.23"
-#   TERMINAL_SSH_USER: "hermesworker"
-#   TERMINAL_TIMEOUT: "60"
-#
-#   VISION_TOOLS_DEBUG: "false"
-#   WEB_TOOLS_DEBUG: "false"
-
-# Elements to add/update in config.yaml.
-# Apply using: -e hermes_config_update=true
-# dapp_hermes_agent_config_yaml:
-#   - dashboard:
-#       basic_auth:
-#         username: admin
-#         password_hash: scrypt$16384$8$1$fzgmQaCgOC5TEA1l9WyTlw==$bPsQKMuKR4wmJ8Zukj+C2ZB/K/ZpqVFrUWMWMFDUuaU=
-#   - custom_providers:
-#       - name: local
-#         base_url: http://192.168.0.12:8080/v1
-#         api_key: secret
-#         models_discovered: true
-#   - model:
-#       provider: custom:local
-#       default: Qwen3.6-35B-A3B
-#       api_mode: chat_completions
-#       context_length: 65536  # Requires at least 64,000 tokens of context
-#   - moa:
-#       presets:
-#         default:
-#           reference_models:
-#             - provider: custom:local
-#               model: Qwen3.6-35B-A3B
-#               enabled: true
-#           aggregator:
-#             provider: custom:local
+#     # List of elements to set/overwrite in config.yaml
+#     config_yaml:
+#       - dashboard:
+#           basic_auth:
+#             username: admin
+#             password_hash: secret
+#       - model:
+#           api_mode: chat_completions
+#           default: Qwen3.6-35B-A3B
+#           provider: local2
+#       - providers:
+#           local1:
+#             name: local1
+#             base_url: http://192.168.0.11:8080/v1
+#             discover_models: true
+#             key_env: HERMES_PROVIDER_LOCAL1_API_KEY
+#             model: Ornith-1.5-9B
+#             models:
+#               Ornith-1.5-9B
+#                 context_length: 98304
+#           local2:
+#             name: local2
+#             base_url: http://192.168.0.12:8080/v1
+#             discover_models: true
+#             key_env: HERMES_PROVIDER_LOCAL2_API_KEY
 #             model: Qwen3.6-35B-A3B
-#           degraded_reference_policy: loud
-#           fanout: user_turn
-#       reference_models:
-#         - provider: custom:local
-#           model: Qwen3.6-35B-A3B
+#             models:
+#               Qwen3.6-35B-A3B
+#                 context_length: 98304
+#       - terminal:
+#           backend: ssh
+#           cwd: workspace
+#           home_mode: auto
+#           temp_dir: /tmp
+#       - toolsets:
+#           - hermes-cli  # full toolset : terminal, file, web, browser, memory, skills...
+#           - kanban
+#       - webapp:
 #           enabled: true
-#       aggregator:
-#         provider: custom:local
-#         model: Qwen3.6-35B-A3B
-#       degraded_reference_policy: loud
-#       fanout: user_turn
-#       enabled: true
+#           host: 0.0.0.0
+#           port: 9120
+#           public_url: "https://hermes.{{ dapp_common_domain }}"  # the address your browser opens
+#
+#   # Additional profile
+#   # This role doesn't create profile, you must create it first in Hermes.
+#   - path: data/profiles/agent1
+#     soul: ...
+#     environment:
+#       TERMINAL_SSH_HOST: "192.168.10.10"
+#       TERMINAL_SSH_USER: "hermes"
+#       HERMES_WRITE_SAFE_ROOT: "/opt/data:/home/hermes:/tmp"
+#       ...
+#     config_yaml:
+#       - model:
+#           api_mode: chat_completions
+#           default: Ornith-1.5-9B
+#           provider: local1

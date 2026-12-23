@@ -1,0 +1,89 @@
+---
+- name: Stop container
+  ansible.builtin.shell: |
+    docker compose --project-directory "{{ _docker_project_dir }}" stop
+  changed_when: false
+
+- name: Block for config.yaml
+  when: profile.config_yaml is defined
+  block:
+    - name: Read current config.yaml
+      become: true
+      ansible.builtin.slurp:
+        path: "{{ _docker_project_dir }}/{{ profile.path }}/config.yaml"
+      register: config_slurp
+
+    - name: Parse config.yaml into config_data
+      ansible.builtin.set_fact:
+        config_data: "{{ config_slurp.content | b64decode | from_yaml }}"
+
+    - name: Merge ALL profile.config_yaml entries into config_data
+      ansible.builtin.set_fact:
+        config_data: >-
+          {{
+            config_data | combine(item, recursive=True)
+          }}
+      loop: "{{ profile.config_yaml }}"
+      no_log: true
+
+    - name: "Write updated config.yaml"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/config.yaml"
+        content: "{{ config_data | to_nice_yaml }}"
+
+- name: "Update .env file for profile: {{ profile.path }}"
+  become: true
+  ansible.builtin.lineinfile:
+    path: "{{ _docker_project_dir }}/{{ profile.path }}/.env"
+    regexp: '^{{ item.key }}=.*'
+    line: '{{ item.key }}="{{ item.value }}"'
+    create: yes
+    mode: '0600'
+    state: "{{ (item.value == '') | ansible.builtin.ternary('absent','present') }}"
+  loop: "{{ profile.environment | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: profile.environment is defined
+
+- name: Get file ownership
+  ansible.builtin.stat:
+    path: "{{ _docker_project_dir }}/data/config.yaml"
+  become: true
+  register: __config_yaml_stat
+
+- name: "Copy SOUL.md"
+  when: profile.soul is defined
+  block:
+    - name: "Copy SOUL.md to profile: {{ profile.path }}"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/SOUL.md"
+        content: "{{ profile.soul }}"
+        mode: '0600'
+        owner: "{{ __config_yaml_stat.stat.uid }}"
+        group: "{{ __config_yaml_stat.stat.gid }}"
+
+- name: "Copy MEMORY.md"
+  when: profile.memory is defined
+  block:
+    - name: "Copy MEMORY.md to profile: {{ profile.path }}"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/memories/MEMORY.md"
+        content: "{{ profile.memory }}"
+        mode: '0600'
+        owner: "{{ __config_yaml_stat.stat.uid }}"
+        group: "{{ __config_yaml_stat.stat.gid }}"
+
+- name: "Copy USER.md"
+  when: profile.user is defined
+  block:
+    - name: "Copy USER.md to profile: {{ profile.path }}"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/memories/USER.md"
+        content: "{{ profile.user }}"
+        mode: '0600'
+        owner: "{{ __config_yaml_stat.stat.uid }}"
+        group: "{{ __config_yaml_stat.stat.gid }}"

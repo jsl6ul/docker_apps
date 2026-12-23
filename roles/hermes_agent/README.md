@@ -1,13 +1,41 @@
 # Hermes Agent
 
 Running Hermes in Docker - the agent itself runs inside a container.
-[Documentation here](https://hermes-agent.nousresearch.com/docs/user-guide/docker).
+[Documentation here](https://hermesagent.com/docs/user-guide/docker).
+
+
+## Hermes Agent v1.0.0
+
+Release Date: December 8, 2026
+
+The headline is a fully redesigned Desktop and Webapp, on by default,
+with your Hermes Cloud machines appearing on their own once you sign
+in.
+
+The deprecated dashboard (`HERMES_DASHBOARD=1`, `port 9119`) and the
+gateway Webapp (port 9120) can run in the same container on separate
+hostnames: `dashboard.public_url` applies only to the dashboard and
+`webapp.public_url` applies only to the Webapp. Username/password and
+OIDC settings are shared between them.
+
+The container image ships the Webapp (Hermes Desktop in a browser)
+prebuilt. The gateway serves it on port 9120 when the mounted
+config.yaml enables it.
+
+```
+- webapp:
+    enabled: true
+    host: 0.0.0.0
+    port: 9120
+    public_url: "https://hermes.{{ dapp_common_domain }}"  # the address your browser opens
+```
 
 
 ## Dashboard password
 
 You can generate a password hash for the dashboard using:
 `python3 -c "from plugins.dashboard_auth.basic import hash_password; print(hash_password('your-password'))"`
+
 
 ## Configuration
 
@@ -63,21 +91,14 @@ To enable SSH Terminal backend:
    # Define terminal settings:
    dapp_hermes_agent_environment: |
      TERMINAL_SSH_HOST: "192.168.0.23"
-     TERMINAL_SSH_USER: "hermes-worker"
+     TERMINAL_SSH_USER: "hermes"
 
    # Set terminal backend as ssh
    dapp_hermes_agent_config_yaml:
      - terminal:
          backend: ssh
-         container_cpu: 1
-         container_disk: 51200
-         container_memory: 5120
-         container_persistent: true
          cwd: .
-         docker_mount_cwd_to_workspace: false
          home_mode: auto
-         lifetime_seconds: 300
-         timeout: 180
    ```
 
    Apply changes:
@@ -85,9 +106,9 @@ To enable SSH Terminal backend:
    ansible-playbook <playbook> -e hermes_config_update=true
    ```
 
-3. Create the `hermes-worker` account on the remote target host.
+3. Create the `hermes` account on the remote target host.
 
-4. Copy Hermes public key to the worker's `authorized_keys` file.
+4. Copy Hermes public key to the terminal's `authorized_keys` file.
 
 
 ## Matrix Channel
