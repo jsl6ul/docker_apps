@@ -4,6 +4,34 @@
     docker compose --project-directory "{{ _docker_project_dir }}" stop
   changed_when: false
 
+- name: Block for config.yaml
+  when: profile.config_yaml is defined
+  block:
+    - name: Read current config.yaml
+      become: true
+      ansible.builtin.slurp:
+        path: "{{ _docker_project_dir }}/{{ profile.path }}/config.yaml"
+      register: config_slurp
+
+    - name: Parse config.yaml into config_data
+      ansible.builtin.set_fact:
+        config_data: "{{ config_slurp.content | b64decode | from_yaml }}"
+
+    - name: Merge ALL profile.config_yaml entries into config_data
+      ansible.builtin.set_fact:
+        config_data: >-
+          {{
+            config_data | combine(item, recursive=True)
+          }}
+      loop: "{{ profile.config_yaml }}"
+      no_log: true
+
+    - name: "Write updated config.yaml"
+      become: true
+      ansible.builtin.copy:
+        dest: "{{ _docker_project_dir }}/{{ profile.path }}/config.yaml"
+        content: "{{ config_data | to_nice_yaml }}"
+
 - name: "Update .env file for profile: {{ profile.path }}"
   become: true
   ansible.builtin.lineinfile:
@@ -56,22 +84,6 @@
       ansible.builtin.copy:
         dest: "{{ _docker_project_dir }}/{{ profile.path }}/memories/USER.md"
         content: "{{ profile.user }}"
-        mode: '0600'
-        owner: "{{ __config_yaml_stat.stat.uid }}"
-        group: "{{ __config_yaml_stat.stat.gid }}"
-
-- name: "Copy default config.yaml (copy_default_config_yaml=yes)"
-  when:
-    - profile.copy_default_config_yaml is defined
-    - profile.copy_default_config_yaml | bool
-    - profile.path != "data"  # Always ignore default profile
-  block:
-    - name: "Copy default config.yaml to profile: {{ profile.path }}"
-      become: true
-      ansible.builtin.copy:
-        src: "{{ _docker_project_dir }}/data/config.yaml"
-        dest: "{{ _docker_project_dir }}/{{ profile.path }}/config.yaml"
-        remote_src: yes
         mode: '0600'
         owner: "{{ __config_yaml_stat.stat.uid }}"
         group: "{{ __config_yaml_stat.stat.gid }}"
