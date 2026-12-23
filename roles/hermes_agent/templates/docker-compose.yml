@@ -19,6 +19,9 @@ services:
 {% if dapp_hermes_dashboard_traefik_address is defined %}
       - 9119
 {% endif %}
+{% if dapp_hermes_webapp_traefik_address is defined %}
+      - 9120
+{% endif %}
     environment:
       {{ dapp_hermes_agent_docker_environment|to_nice_yaml|indent(6) }}
     volumes:
@@ -56,5 +59,18 @@ services:
 {% endif %}
 {% if dapp_common_traefik_tls and dapp_common_traefik_certresolver != "none" %}
       traefik.http.routers.hermes_dashboard.tls.certresolver: "{{ dapp_common_traefik_certresolver }}"
+{% endif %}
+{% endif %}
+
+{% if dapp_hermes_webapp_traefik_address is defined %}
+      traefik.http.routers.hermes_webapp.entrypoints: "http, https"
+      traefik.http.routers.hermes_webapp.rule: "Host(`{{ dapp_hermes_webapp_traefik_address }}`)"
+      traefik.http.routers.hermes_webapp.service: "hermes_webapp_service"
+      traefik.http.services.hermes_webapp_service.loadbalancer.server.port: "9120"
+{% if dapp_common_traefik_tls %}
+      traefik.http.routers.hermes_webapp.tls: "true"
+{% endif %}
+{% if dapp_common_traefik_tls and dapp_common_traefik_certresolver != "none" %}
+      traefik.http.routers.hermes_webapp.tls.certresolver: "{{ dapp_common_traefik_certresolver }}"
 {% endif %}
 {% endif %}
